@@ -1,0 +1,18 @@
+# local drafts, references and backups
+/refs/
+/codex/
+/versions/
+/to-watch/
+__pycache__/
+.DS_Store
+
+# design/ holds throwaway mockups; only what the build imports is tracked
+/design/*
+!/design/gen.py
+!/design/pro.py
+!/design/hybrid.py
+!/design/final.py
+!/design/Tektur.ttf
+!/design/Michroma.ttf
+!/design/RobotoCondensed.ttf
+!/design/licenses/

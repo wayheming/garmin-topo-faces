@@ -1,0 +1,8 @@
+<fonts>
+    <font id="time" filename="time.fnt" antialias="true"/>
+    <font id="ring" filename="ring.fnt" antialias="true"/>
+    <font id="arc" filename="arc.fnt" antialias="true"/>
+    <font id="date" filename="date.fnt" antialias="true"/>
+    <font id="aod" filename="aod.fnt" antialias="true"/>
+    <font id="aod_small" filename="aod_small.fnt" antialias="true"/>
+</fonts>

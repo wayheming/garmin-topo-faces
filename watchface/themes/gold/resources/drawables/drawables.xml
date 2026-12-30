@@ -1,0 +1,22 @@
+<drawables>
+    <bitmap id="bg" filename="bg.png" packingFormat="png"/>
+    <bitmap id="overlay" filename="overlay.png" packingFormat="png"/>
+    <bitmap id="week0" filename="week0.png" packingFormat="png"/>
+    <bitmap id="week1" filename="week1.png" packingFormat="png"/>
+    <bitmap id="week2" filename="week2.png" packingFormat="png"/>
+    <bitmap id="week3" filename="week3.png" packingFormat="png"/>
+    <bitmap id="week4" filename="week4.png" packingFormat="png"/>
+    <bitmap id="week5" filename="week5.png" packingFormat="png"/>
+    <bitmap id="week6" filename="week6.png" packingFormat="png"/>
+    <bitmap id="w_clear" filename="w_clear.png" packingFormat="png"/>
+    <bitmap id="w_partly" filename="w_partly.png" packingFormat="png"/>
+    <bitmap id="w_cloud" filename="w_cloud.png" packingFormat="png"/>
+    <bitmap id="w_rain" filename="w_rain.png" packingFormat="png"/>
+    <bitmap id="w_snow" filename="w_snow.png" packingFormat="png"/>
+    <bitmap id="w_storm" filename="w_storm.png" packingFormat="png"/>
+    <bitmap id="sunset" filename="sunset.png" packingFormat="png"/>
+    <bitmap id="sunrise" filename="sunrise.png" packingFormat="png"/>
+    <bitmap id="flame" filename="flame.png" packingFormat="png"/>
+    <bitmap id="run" filename="run.png" packingFormat="png"/>
+    <bitmap id="launcher" filename="launcher.png" packingFormat="png"/>
+</drawables>

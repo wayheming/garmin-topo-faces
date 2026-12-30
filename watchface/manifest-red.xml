@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application entry="FaceApp" id="85e90a021a9246f1b60f7f187e894359" type="watchface" name="@Strings.AppName"
+                    launcherIcon="@Drawables.launcher" minApiLevel="4.2.1" version="0.1.0">
+        <iq:products>
+            <iq:product id="epix2"/>
+            <iq:product id="epix2pro47mm"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Positioning"/>
+            <iq:uses-permission id="SensorHistory"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

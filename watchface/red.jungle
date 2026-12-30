@@ -1,0 +1,3 @@
+project.manifest = manifest-red.xml
+base.sourcePath = source;themes/red/source
+base.resourcePath = resources;themes/red/resources
