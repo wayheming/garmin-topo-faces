@@ -1,13 +1,20 @@
 <drawables>
     <bitmap id="bg" filename="bg.png" packingFormat="png"/>
     <bitmap id="overlay" filename="overlay.png" packingFormat="png"/>
-    <bitmap id="week0" filename="week0.png" packingFormat="png"/>
-    <bitmap id="week1" filename="week1.png" packingFormat="png"/>
-    <bitmap id="week2" filename="week2.png" packingFormat="png"/>
-    <bitmap id="week3" filename="week3.png" packingFormat="png"/>
-    <bitmap id="week4" filename="week4.png" packingFormat="png"/>
-    <bitmap id="week5" filename="week5.png" packingFormat="png"/>
-    <bitmap id="week6" filename="week6.png" packingFormat="png"/>
+    <bitmap id="week_en0" filename="week_en0.png" packingFormat="png"/>
+    <bitmap id="week_en1" filename="week_en1.png" packingFormat="png"/>
+    <bitmap id="week_en2" filename="week_en2.png" packingFormat="png"/>
+    <bitmap id="week_en3" filename="week_en3.png" packingFormat="png"/>
+    <bitmap id="week_en4" filename="week_en4.png" packingFormat="png"/>
+    <bitmap id="week_en5" filename="week_en5.png" packingFormat="png"/>
+    <bitmap id="week_en6" filename="week_en6.png" packingFormat="png"/>
+    <bitmap id="week_uk0" filename="week_uk0.png" packingFormat="png"/>
+    <bitmap id="week_uk1" filename="week_uk1.png" packingFormat="png"/>
+    <bitmap id="week_uk2" filename="week_uk2.png" packingFormat="png"/>
+    <bitmap id="week_uk3" filename="week_uk3.png" packingFormat="png"/>
+    <bitmap id="week_uk4" filename="week_uk4.png" packingFormat="png"/>
+    <bitmap id="week_uk5" filename="week_uk5.png" packingFormat="png"/>
+    <bitmap id="week_uk6" filename="week_uk6.png" packingFormat="png"/>
     <bitmap id="w_clear" filename="w_clear.png" packingFormat="png"/>
     <bitmap id="w_partly" filename="w_partly.png" packingFormat="png"/>
     <bitmap id="w_cloud" filename="w_cloud.png" packingFormat="png"/>

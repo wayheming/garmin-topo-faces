@@ -9,13 +9,12 @@ class FaceView extends WatchUi.WatchFace {
     private const CREAM = Theme.CREAM;
     private const ACCENT = Theme.ACCENT;
     private const RUST = Theme.RUST;
-    private const MONTHS = ["СІЧ", "ЛЮТ", "БЕР", "КВІ", "ТРА", "ЧЕР", "ЛИП", "СЕР", "ВЕР", "ЖОВ", "ЛИС", "ГРУ"];
     private const GAP = 7;
     private const AOD_SCALE = 1.2;
-    private const WEEKS = [Rez.Drawables.week0, Rez.Drawables.week1, Rez.Drawables.week2, Rez.Drawables.week3,
-                           Rez.Drawables.week4, Rez.Drawables.week5, Rez.Drawables.week6];
-    // Indexed by day_of_week - 1: 1 is Sunday.
-    private const DAYS = ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+    private const WEEKS_EN = [Rez.Drawables.week_en0, Rez.Drawables.week_en1, Rez.Drawables.week_en2,
+                              Rez.Drawables.week_en3, Rez.Drawables.week_en4, Rez.Drawables.week_en5, Rez.Drawables.week_en6];
+    private const WEEKS_UK = [Rez.Drawables.week_uk0, Rez.Drawables.week_uk1, Rez.Drawables.week_uk2,
+                              Rez.Drawables.week_uk3, Rez.Drawables.week_uk4, Rez.Drawables.week_uk5, Rez.Drawables.week_uk6];
     private const CENTER = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
 
@@ -24,9 +23,11 @@ class FaceView extends WatchUi.WatchFace {
     private var _fonts = {};
     private var _weekDay = -1;
     private var _week = null;
+    private var _ukrainian = false;
 
     function initialize() {
         WatchFace.initialize();
+        _ukrainian = System.getDeviceSettings().systemLanguage == System.LANGUAGE_UKR;
     }
 
     function onEnterSleep() {
@@ -57,9 +58,13 @@ class FaceView extends WatchUi.WatchFace {
         drawArcs(dc);
         drawWeek(dc, today);
         text(dc, 208, 124, font(Rez.Fonts.date), today.day.toString(), CREAM, CENTER);
-        text(dc, 208, 150, font(Rez.Fonts.date), MONTHS[today.month - 1], ACCENT, CENTER);
+        text(dc, 208, 150, font(Rez.Fonts.date), months()[today.month - 1], ACCENT, CENTER);
         drawTime(dc, clock);
         drawCircles(dc, conditions);
+    }
+
+    private function months() {
+        return _ukrainian ? Labels.MONTHS_UK : Labels.MONTHS_EN;
     }
 
     private function image(id) {
@@ -86,7 +91,7 @@ class FaceView extends WatchUi.WatchFace {
         var day = (today.day_of_week + 5) % 7;
         if (day != _weekDay) {
             _weekDay = day;
-            _week = WatchUi.loadResource(WEEKS[day]);
+            _week = WatchUi.loadResource(_ukrainian ? WEEKS_UK[day] : WEEKS_EN[day]);
         }
         dc.drawBitmap(78, 61, _week);
     }
@@ -240,7 +245,7 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, 208 + dx, 208 + dy, font(Rez.Fonts.aod),
              hourText(clock.hour) + ":" + clock.min.format("%02d"), Theme.AOD_TIME, CENTER);
         text(dc, 208 + dx, 280 + dy, font(Rez.Fonts.aod_small),
-             DAYS[today.day_of_week - 1] + " " + today.day + " " + MONTHS[today.month - 1], Theme.AOD_DATE, CENTER);
+             (_ukrainian ? Labels.DAYS_UK : Labels.DAYS_EN)[today.day_of_week - 1] + " " + today.day + " " + months()[today.month - 1], Theme.AOD_DATE, CENTER);
         drawDimWeather(dc, 208 + dx, 136 + dy);
     }
 }

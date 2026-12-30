@@ -1,55 +1,57 @@
 # garmin-topo-faces
 
-Вочфейс для Garmin із топографічною картою, аналоговими стрілками та цифровим часом. Бери, міняй кольори під себе й збирай свій.
+A Garmin watch face with a topographic map, analog hands and digital time. Take it, change the colors and build your own.
 
 | Ultra Gold | Ultra Red |
 |---|---|
 | ![Ultra Gold](docs/gold.png) | ![Ultra Red](docs/red.png) |
 | ![Always-on](docs/gold-aod.png) | ![Always-on](docs/red-aod.png) |
 
-На скриншотах приклади даних.
+The screenshots show sample data.
 
-**Показує:** час (стрілки й цифри), день тижня й дату, погоду, калорії, кроки, захід сонця (після заходу схід), батарею, Body Battery. Є режим always-on.
+**Shows:** time (hands and digits), weekday and date, weather, calories, steps, sunset (then sunrise after dark), battery, Body Battery. Has an always-on mode.
 
-## Чи підійде мій годинник
+Labels are English, and switch to Ukrainian on watches set to Ukrainian.
 
-Круглий AMOLED 416×416:
+## Will it fit my watch
 
-| Годинник | `DEVICE` |
+Any round 416×416 AMOLED:
+
+| Watch | `DEVICE` |
 |---|---|
 | epix (Gen 2), quatix 7 Sapphire | `epix2` |
-| epix Pro (Gen 2) 47 мм, quatix 7 Pro | `epix2pro47mm` |
-| fēnix 8 43 мм | `fenix843mm` |
-| fēnix 9 43 мм | `fenix943mm` |
-| fēnix 9 Pro 43 мм | `fenix9pro43mm` |
+| epix Pro (Gen 2) 47 mm, quatix 7 Pro | `epix2pro47mm` |
+| fēnix 8 43 mm | `fenix843mm` |
+| fēnix 9 43 mm | `fenix943mm` |
+| fēnix 9 Pro 43 mm | `fenix9pro43mm` |
 | fēnix E | `fenixe` |
 | Forerunner 265 | `fr265` |
 | Venu 2, Venu 2 Plus | `venu2`, `venu2plus` |
-| Instinct 3 AMOLED 50 мм | `instinct3amoled50mm` |
-| Approach S72 43 мм | `approachs7243mm` |
+| Instinct 3 AMOLED 50 mm | `instinct3amoled50mm` |
+| Approach S72 43 mm | `approachs7243mm` |
 | D2 Air X10, D2 Mach 1 | `d2airx10`, `d2mach1` |
 
-Під усі ці пристрої проєкт компілюється. Вигляд перевірено в симуляторі на `epix2`. Інші роздільності потребують переверстки: координати задані під 416×416.
+The project compiles for all of them. The look has been checked in the simulator on `epix2`. Other resolutions need a new layout: coordinates are written for 416×416.
 
-## Зібрати за 5 кроків (macOS)
+## Build it in five steps (macOS)
 
-1. Інструменти:
+1. Tools:
 
    ```sh
    brew install openjdk@17
    brew install --cask connectiq connectiq-sdk-manager openmtp
    ```
 
-2. Відкрий **SdkManager**, увійди у свій безкоштовний акаунт Garmin і на вкладці **Devices** завантаж свій годинник.
+2. Open **SdkManager**, sign in with a free Garmin account and download your watch on the **Devices** tab.
 
-3. Створи власний ключ розробника (один раз, зберігай його):
+3. Create your own developer key (once; keep it safe):
 
    ```sh
    mkdir -p ~/.garmin
    openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -out ~/.garmin/developer_key.der
    ```
 
-4. Збери:
+4. Build (the default device is `epix2`):
 
    ```sh
    git clone https://github.com/wayheming/garmin-topo-faces.git
@@ -58,49 +60,52 @@
    DEVICE=fr265 THEME=red ./build.sh   # bin/red.prg
    ```
 
-   `./build.sh sim` запускає в симуляторі.
+   `./build.sh sim` runs it in the simulator.
 
-5. Залий: підключи годинник по USB, в **OpenMTP** скопіюй `.prg` у `GARMIN/APPS`, відключи кабель. На годиннику вибери вочфейс через **Watch Face** (на epix: затисни **UP/MENU**).
+5. Install: connect the watch over USB, copy the `.prg` to `GARMIN/APPS` with **OpenMTP**, unplug. On the watch pick it under **Watch Face** (on epix: hold **UP/MENU**).
 
-На Linux і Windows: постав Java 17 та Connect IQ SDK, додай `monkeyc` у `PATH` і запускай `monkeyc` або `build.sh`. Не перевірено. Скрипти скриншотів (`tools/shot.sh`, `demo.sh`) працюють лише на macOS.
+On Linux and Windows: install Java 17 and the Connect IQ SDK, put `monkeyc` on your `PATH` and run `build.sh` or `monkeyc` directly. Not tested. The screenshot scripts (`tools/shot.sh`, `demo.sh`) are macOS only.
 
-## Зроби свою тему
+## Make your own theme
 
-Потрібні Google Chrome і Pillow (`pip install -r requirements.txt`). Якщо Chrome в нестандартному місці, задай `CHROME=/шлях/до/chrome`.
+Needs Google Chrome and Pillow (`pip install -r requirements.txt`). If Chrome lives somewhere unusual, set `CHROME=/path/to/chrome`.
 
-1. У `watchface/tools/assets.py` скопіюй запис у `THEMES`, назви його, наприклад, `blue` і зміни кольори:
+1. In `watchface/tools/assets.py` copy an entry in `THEMES`, name it, say `blue`, and change the colors:
 
-   | Ключ | Що фарбує |
+   | Key | Colors |
    |---|---|
-   | `name` | назва на годиннику |
-   | `accent` | значки, дуги, стрілки, хвилини |
-   | `ivory` | цифри даних |
-   | `bright` | цифри 1–12 |
-   | `map`, `base` | лінії карти та фон |
-   | `track`, `rust` | порожня частина дуг і початок градієнта |
-   | `second`, `slot` | секундна стрілка та прорізка стрілок |
+   | `name` | name shown on the watch |
+   | `accent` | icons, gauges, hands, minutes |
+   | `ivory` | data digits |
+   | `bright` | numerals 1–12 |
+   | `map`, `base` | contour lines and background |
+   | `track`, `rust` | empty part of the gauges, start of the gradient |
+   | `second`, `slot` | second hand, slot in the hands |
    | `aod_time`, `aod_date` | always-on |
 
-2. Згенеруй і збери:
+2. Generate and build:
 
    ```sh
    python3 tools/assets.py
    THEME=blue ./build.sh
    ```
 
-   `blue.jungle` і `manifest-blue.xml` з новим app id створяться самі.
+   `blue.jungle` and `manifest-blue.xml` with a new app id are created for you.
 
-Рельєф задає функція `terrain()` там само. Компонування: `watchface/source/FaceView.mc`; позиції кіл треба міняти і там, і в `CIRCLES` у `assets.py`.
+## Change more
 
-## Варто знати
+- **Terrain:** `terrain()` in `tools/assets.py`.
+- **Layout:** `source/FaceView.mc`. Circle positions are also in `CIRCLES` in `tools/assets.py`; change both.
+- **Another language:** `LABELS` in `tools/assets.py`, then the language check in `FaceView.mc`.
 
-- Підписи днів і місяців **українські**. Для іншої мови зміни `DAYS` і `MONTHS` у `FaceView.mc`, `DAYS` в `assets.py`, набір літер у `fonts()` та написи в `week()` (`design/hybrid.py`).
-- Схід і захід сонця з'являться, коли годинник отримає геопозицію; до того `--:--`.
-- Якщо публікуєш у Connect IQ Store, заміни `id` у `manifest*.xml` на свої.
-- У `.claude/skills/garmin-topo-faces/` є скіл для Claude Code з нотатками, як проєкт зроблений.
+## Good to know
 
-## Ліцензія
+- Sunrise and sunset appear once the watch has a location; until then you see `--:--`.
+- Before publishing to the Connect IQ Store, replace the `id` in `manifest*.xml` with your own.
+- `.claude/skills/garmin-topo-faces/` is a Claude Code skill with notes on how the project works. [PROMPT.md](PROMPT.md) is a ready prompt to start with.
 
-Код і графіка: [MIT](LICENSE). Шрифти Tektur, Michroma та Roboto Condensed поширюються за SIL Open Font License, тексти в `design/licenses/`.
+## License
 
-Проєкт не пов'язаний із Garmin. Garmin, epix, fēnix та Connect IQ є торговими марками Garmin.
+Code and graphics: [MIT](LICENSE). The Tektur, Michroma and Roboto Condensed fonts are under the SIL Open Font License; see `watchface/tools/fonts/`.
+
+Not affiliated with Garmin. Garmin, epix, fēnix and Connect IQ are trademarks of Garmin.

@@ -1,22 +1,27 @@
-"""Renders the watch face resources from the approved mockup. Run: python3 tools/assets.py"""
+"""Renders the watch face bitmaps, fonts and palettes. Run: python3 tools/assets.py"""
 import pathlib, random, re, subprocess, sys, uuid
 from PIL import Image, ImageDraw, ImageFont
 
+from drawing import CHROME, arc, battery, bolt, icon, label, sun, topo, week
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-MOCK = ROOT.parent / "design"
-sys.path.insert(0, str(MOCK))
-
-from final import CHROME, sun                                    # noqa: E402
-from gen import icon                                             # noqa: E402
-from hybrid import topo, week                                # noqa: E402
-from pro import DEFS, arc, battery, bolt, t        # noqa: E402
-
+TTF = ROOT / "tools/fonts"
 FONTS = ROOT / "resources/fonts"
-DAYS = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"]
+# Ukrainian labels show on watches set to Ukrainian, English ones everywhere else.
+# week: the arc, Monday first. days: the always-on line, Sunday first.
+LABELS = {
+    "en": {"week": ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
+           "days": ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+           "months": ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]},
+    "uk": {"week": ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"],
+           "days": ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
+           "months": ["СІЧ", "ЛЮТ", "БЕР", "КВІ", "ТРА", "ЧЕР", "ЛИП", "СЕР", "ВЕР", "ЖОВ", "ЛИС", "ГРУ"]},
+}
 TRACKS = ((50, 102), (258, 310))                                 # battery, body battery
 # x, y, radius: weather, calories, sunset, steps, time, date (same positions as in FaceView.mc)
 CIRCLES = ((118, 160, 40), (298, 160, 40), (118, 258, 40), (298, 258, 40), (208, 320, 64), (208, 136, 38))
 W = 416
+ROUND = '<defs><clipPath id="round"><circle cx="208" cy="208" r="208"/></clipPath></defs>'
 THEMES = {
     "gold": {  # after the fenix 9 Pro splash
         "name": "Ultra Gold", "ivory": "#F3E8C8", "accent": "#D9B46B", "bright": "#F1DFA8",
@@ -53,14 +58,14 @@ def terrain(x, y):
 
 def numerals():
     s = f'<g transform="{ZOOM}" stroke="#000" stroke-width="6" style="paint-order:stroke">'
-    return s + "".join(t(178, h * 30, h, 25, T["bright"], "M", 400) for h in range(1, 13)) + "</g>"
+    return s + "".join(label(178, h * 30, h, 25, T["bright"], "M", 400) for h in range(1, 13)) + "</g>"
 K = 1.1                                                          # no own tick ring, so the dial grows
 ZOOM = f"translate(208 208) scale({K}) translate(-208 -208)"
 
 
 def background():
     """The map fills the whole screen. The hands are drawn over it, under everything else."""
-    full = f'<circle cx="208" cy="208" r="208" fill="{T["base"]}"/>{topo(T["map"], step=3, radius=208, field=terrain, levels=12)}'
+    full = f'<circle cx="208" cy="208" r="208" fill="{T["base"]}"/>{topo(T["map"], terrain)}'
     shade = ('<radialGradient id="shade"><stop offset=".55" stop-color="#000" stop-opacity=".78"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
              '<circle cx="208" cy="208" r="174" fill="url(#shade)"/>')
     return f'<g clip-path="url(#round)">{full}{shade}{numerals()}</g>'
@@ -68,7 +73,7 @@ def background():
 
 def gauge_tracks():
     """Empty side gauges and their icons; they lie over the hands."""
-    gauges = "".join(arc(147, a0, a1, T["track"], 12.75, "butt") for a0, a1 in TRACKS) + battery(147, 40, T["accent"]) + bolt(147, 320, T["accent"])
+    gauges = "".join(arc(147, a0, a1, T["track"], 12.75) for a0, a1 in TRACKS) + battery(147, 40, T["accent"]) + bolt(147, 320, T["accent"])
     return f'<g transform="{ZOOM}">{gauges}</g>'
 
 
@@ -80,42 +85,36 @@ def overlay():
 def weather_icons():
     """44x36 cells, centred on (22, 18)."""
     cloud = icon("cloud", 22, 18, T["accent"], .95)
-    rays = "".join(f'<path d="M22 5V1" stroke="#FFD60A" stroke-width="3" stroke-linecap="round" transform="rotate({a} 22 18)"/>' for a in range(0, 360, 45))
+    rays = "".join(f'<path d="M22 5V1" stroke="{T["accent"]}" stroke-width="3" stroke-linecap="round" transform="rotate({a} 22 18)"/>' for a in range(0, 360, 45))
     high = icon("cloud", 22, 13, T["accent"], .8)
     return {
-        "w_clear": f'<circle cx="22" cy="18" r="8" fill="#FFD60A"/>{rays}',
-        "w_partly": f'<circle cx="31" cy="11" r="8" fill="#FFD60A"/><g stroke="#08080A" stroke-width="2.5">{icon("cloud", 20, 21, T["accent"], .85)}</g>',
+        "w_clear": f'<circle cx="22" cy="18" r="8" fill="{T["accent"]}"/>{rays}',
+        "w_partly": f'<circle cx="31" cy="11" r="8" fill="{T["accent"]}"/><g stroke="#08080A" stroke-width="2.5">{icon("cloud", 20, 21, T["accent"], .85)}</g>',
         "w_cloud": cloud,
-        "w_rain": high + "".join(f'<path d="M{x} 25l-3 8" stroke="#64D2FF" stroke-width="3" stroke-linecap="round"/>' for x in (17, 25, 33)),
-        "w_snow": high + "".join(f'<circle cx="{x}" cy="{y}" r="2.5" fill="#fff"/>' for x, y in ((14, 27), (22, 32), (30, 27))),
-        "w_storm": high + '<path d="M24 20l-9 9h6l-3 7 10-10h-6z" fill="#FFD60A"/>',
+        "w_rain": high + "".join(f'<path d="M{x} 25l-3 8" stroke="{T["accent"]}" stroke-width="3" stroke-linecap="round"/>' for x in (17, 25, 33)),
+        "w_snow": high + "".join(f'<circle cx="{x}" cy="{y}" r="2.5" fill="{T["accent"]}"/>' for x, y in ((14, 27), (22, 32), (30, 27))),
+        "w_storm": high + f'<path d="M24 20l-9 9h6l-3 7 10-10h-6z" fill="{T["accent"]}"/>',
     }
-
-
-def gilt(svg):
-    """Recolours the icons drawn with their original yellow and blue."""
-    for colour in ('"#FFD60A"', '"#64D2FF"', '"#fff"'):
-        svg = svg.replace(colour, f'"{T["accent"]}"')
-    return svg
 
 
 def sprites(draw):
     """One Chrome shot: every bitmap is a 416x416 cell in a transparent grid, then cropped."""
     draw.mkdir(parents=True, exist_ok=True)
     cells = [("bg", background(), (0, 0, W, W)), ("overlay", overlay(), (0, 0, W, W))]
-    # one weekday strip per day; today's label is black on the orange pill, so it gets no black rim
-    for i, d in enumerate(DAYS):
-        strip = week(T["accent"], T["ivory"], d).replace('fill="#000"', 'fill="#000" stroke="none"')
-        cells.append((f"week{i}", f'<g transform="{ZOOM}" stroke="#000" stroke-width="4" style="paint-order:stroke">{strip}</g>', (78, 61, 338, 145)))
-    cells += [(k, gilt(v), (0, 0, 48, 40)) for k, v in weather_icons().items()]
-    cells += [(n, gilt(sun(m, 16, 18)[0]), (0, 0, 36, 36)) for n, m in (("sunset", 12 * 60), ("sunrise", 0))]
+    # one weekday strip per day and language; today's label is black on the pill, so it gets no black rim
+    for lang, words in LABELS.items():
+        for i in range(7):
+            strip = week(T["accent"], T["ivory"], words["week"], i).replace('fill="#000"', 'fill="#000" stroke="none"')
+            cells.append((f"week_{lang}{i}", f'<g transform="{ZOOM}" stroke="#000" stroke-width="4" style="paint-order:stroke">{strip}</g>', (78, 61, 338, 145)))
+    cells += [(k, v, (0, 0, 48, 40)) for k, v in weather_icons().items()]
+    cells += [(n, sun(rising, 16, 18, T["accent"]), (0, 0, 36, 36)) for n, rising in (("sunset", False), ("sunrise", True))]
     cells += [(n, icon(n, 20, 20, T["accent"], .8), (0, 0, 40, 40)) for n in ("flame", "run")]
     cols = 4
     rows = -(-len(cells) // cols)
     html = ('<style>@font-face{font-family:T;src:url(Tektur.ttf);font-weight:400 900}@font-face{font-family:M;src:url(Michroma.ttf)}'
             f'body{{margin:0;width:{cols * W}px;display:flex;flex-wrap:wrap}}svg{{display:block}}</style><meta charset="utf-8">')
-    html += "".join(f'<svg width="{W}" height="{W}" viewBox="0 0 {W} {W}">{DEFS}{body}</svg>' for _, body, _ in cells)
-    page, shot = MOCK / "assets.html", MOCK / "assets.png"
+    html += "".join(f'<svg width="{W}" height="{W}" viewBox="0 0 {W} {W}">{ROUND}{body}</svg>' for _, body, _ in cells)
+    page, shot = TTF / "assets.html", TTF / "assets.png"   # next to the fonts it loads
     page.write_text(html)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
                     f"--window-size={cols * W},{rows * W}", f"--screenshot={shot}", page.as_uri()],
@@ -140,15 +139,15 @@ def sprites(draw):
 
 def bmfont(name, size, weight, chars, face="Tektur.ttf"):
     """AngelCode BMFont whose line box is centred on the capitals, so VCENTER centres the digits."""
-    font = ImageFont.truetype(str(MOCK / face), size)
+    font = ImageFont.truetype(str(TTF / face), size)
     if face != "Michroma.ttf":                                   # static font, no axes
         axes = {b"Width": 100, b"Weight": weight}
         font.set_variation_by_axes([axes[a["name"]] for a in font.get_variation_axes()])
     # Tektur's percent sign reads like "/.", so that one glyph comes from Roboto Condensed
-    sign = ImageFont.truetype(str(MOCK / "RobotoCondensed.ttf"), size)
+    sign = ImageFont.truetype(str(TTF / "RobotoCondensed.ttf"), size)
     sign.set_variation_by_axes([weight])
     pick = lambda ch: sign if ch == "%" else font
-    cap = -font.getbbox("Н", anchor="ls")[1]
+    cap = -font.getbbox("H", anchor="ls")[1]
     pad = round(cap * .3)
     glyphs, x, height = [], 1, 1
     for ch in sorted(set(chars)):
@@ -169,13 +168,21 @@ def bmfont(name, size, weight, chars, face="Tektur.ttf"):
     (FONTS / f"{name}.fnt").write_text("\n".join(lines) + "\n")
 
 
+def labels_file():
+    """source/Labels.mc: the same words the bitmaps use."""
+    consts = "".join(f"    const {key.upper()}_{lang.upper()} = [{', '.join(chr(34) + w + chr(34) for w in words[key])}];\n"
+                     for lang, words in LABELS.items() for key in ("days", "months"))
+    (ROOT / "source/Labels.mc").write_text(f"// Generated by tools/assets.py, edit LABELS there.\nmodule Labels {{\n{consts}}}\n")
+
+
 def fonts():
     digits = "0123456789"
+    words = " " + "".join(w for lang in LABELS.values() for key in ("days", "months") for w in lang[key])
     spec = {"time": (52, 800, digits + ":"), "ring": (24, 700, digits + ":-°%"),
             "arc": (22, 700, digits + "-%"),
-            "date": (24, 700, digits + " ПНВТСРЧБДІЛЮБЕКАИПЖОГУ"),
+            "date": (24, 700, digits + words),
             "aod": (95, 400, digits + ":"),
-            "aod_small": (29, 700, digits + " ПНВТСРЧБДІЛЮБЕКАИПЖОГУ-°")}
+            "aod_small": (29, 700, digits + words + "-°")}
     for name, args in spec.items():
         bmfont(name, *args)
     xml = "".join(f'    <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in spec)
@@ -213,4 +220,5 @@ if __name__ == "__main__":
     for theme in sys.argv[1:] or THEMES:
         theme_files(theme)
     fonts()
+    labels_file()
     print("themes:", ", ".join(sys.argv[1:] or THEMES))
