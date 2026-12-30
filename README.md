@@ -50,6 +50,10 @@ THEME=red ./build.sh    # bin/red.prg
 python3 watchface/tools/assets.py
 ```
 
+## Скіл для Claude Code
+
+У `.claude/skills/garmin-topo-faces/` описано, як цей проєкт зібраний, як його міняти й заливати на годинник.
+
 ## Подяки
 
 Шрифти Tektur, Michroma та Roboto Condensed поширюються за SIL Open Font License, тексти ліцензій у `design/licenses/`.
