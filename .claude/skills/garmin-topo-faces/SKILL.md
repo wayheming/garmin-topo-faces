@@ -21,7 +21,7 @@ mkdir -p ~/.garmin && openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -ou
 
 - Профілі пристроїв качаються тільки через **SdkManager** після входу в акаунт Garmin. Вхід робить користувач. Без профілю компілятор каже `Invalid device id`.
 - Ключ не перегенеровуй, якщо він уже є: ним підписані встановлені вочфейси. Ніколи не коміть його.
-- ID пристроїв: `epix2`, `epix2pro47mm` (обидва 416×416 AMOLED).
+- Основний пристрій `epix2`; інші круглі 416×416 перелічені в README та маніфестах (`DEVICE=<id>`).
 
 ## Структура
 
@@ -33,7 +33,7 @@ mkdir -p ~/.garmin && openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -ou
 | `watchface/themes/<тема>/` | згенеровано; руками не правити (`Theme.mc`, drawables, назва) |
 | `monkey.jungle` / `red.jungle` | gold / red; окремі `manifest*.xml` з різними app id |
 
-Нова тема: запис у `THEMES`, свій `<тема>.jungle`, `manifest` з новим id, гілка в `build.sh`.
+Нова тема: лише запис у `THEMES`; `assets.py` сам створює `<тема>.jungle` і `manifest-<тема>.xml`, далі `THEME=<тема> ./build.sh`.
 
 ## Цикл роботи
 

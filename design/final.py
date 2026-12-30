@@ -1,12 +1,13 @@
 """Chosen face: Ultra Orange, floating hands, topo map. Run: python3 final.py -> final.png
 Fails if anything in the centre leaves its circle."""
-import pathlib, re, subprocess
+import os, pathlib, re, shutil, subprocess
 from gen import icon
 from hybrid import AMBER, CREAM, MAP_AMBER, ORANGE, base, floating_hands, rule, week
 from pro import DEFS, arcs, pt, text
 
 HERE = pathlib.Path(__file__).resolve().parent
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") \
+    or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 RISE, SET = 7 * 60 + 48, 15 * 60 + 45  # sample values; the watch supplies the real ones
 hm = lambda m: f"{m // 60:02d}:{m % 60:02d}"
 

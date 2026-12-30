@@ -10,10 +10,6 @@ class FaceView extends WatchUi.WatchFace {
     private const ACCENT = Theme.ACCENT;
     private const RUST = Theme.RUST;
     private const MONTHS = ["СІЧ", "ЛЮТ", "БЕР", "КВІ", "ТРА", "ЧЕР", "ЛИП", "СЕР", "ВЕР", "ЖОВ", "ЛИС", "ГРУ"];
-    // Where x sits inside an icon + value group.
-    private const STARTS_AT = 0;
-    private const CENTRED_ON = 1;
-    private const ENDS_AT = 2;
     private const GAP = 7;
     private const AOD_SCALE = 1.2;
     private const WEEKS = [Rez.Drawables.week0, Rez.Drawables.week1, Rez.Drawables.week2, Rez.Drawables.week3,

@@ -1,5 +1,5 @@
 """Renders the watch face resources from the approved mockup. Run: python3 tools/assets.py"""
-import pathlib, random, subprocess, sys
+import pathlib, random, re, subprocess, sys, uuid
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -182,11 +182,24 @@ def fonts():
     (FONTS / "fonts.xml").write_text(f"<fonts>\n{xml}</fonts>\n")
 
 
+def project_files(key):
+    """Jungle and manifest of a new theme. Existing ones are kept: the app id identifies the face on a watch."""
+    if key == "gold":
+        return
+    manifest, jungle = ROOT / f"manifest-{key}.xml", ROOT / f"{key}.jungle"
+    if not manifest.exists():
+        base = (ROOT / "manifest.xml").read_text()
+        manifest.write_text(re.sub(r'id="[0-9a-f]{32}"', f'id="{uuid.uuid4().hex}"', base))
+    jungle.write_text(f"project.manifest = {manifest.name}\nbase.sourcePath = source;themes/{key}/source\n"
+                      f"base.resourcePath = resources;themes/{key}/resources\n")
+
+
 def theme_files(key):
     """Writes themes/<key>: drawables, app name and the colors the Monkey C code uses."""
     global T
     T = THEMES[key]
     root = ROOT / "themes" / key
+    project_files(key)
     sprites(root / "resources/drawables")
     (root / "resources/strings").mkdir(parents=True, exist_ok=True)
     (root / "resources/strings/strings.xml").write_text(f'<strings>\n    <string id="AppName">{T["name"]}</string>\n</strings>\n')

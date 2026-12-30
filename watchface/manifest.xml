@@ -3,8 +3,19 @@
     <iq:application entry="FaceApp" id="cdc7786f228245b3aee7b7c651b6dfcd" type="watchface" name="@Strings.AppName"
                     launcherIcon="@Drawables.launcher" minApiLevel="4.2.1" version="0.1.0">
         <iq:products>
+            <iq:product id="approachs7243mm"/>
+            <iq:product id="d2airx10"/>
+            <iq:product id="d2mach1"/>
             <iq:product id="epix2"/>
             <iq:product id="epix2pro47mm"/>
+            <iq:product id="fenix843mm"/>
+            <iq:product id="fenix943mm"/>
+            <iq:product id="fenix9pro43mm"/>
+            <iq:product id="fenixe"/>
+            <iq:product id="fr265"/>
+            <iq:product id="instinct3amoled50mm"/>
+            <iq:product id="venu2"/>
+            <iq:product id="venu2plus"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="Positioning"/>
